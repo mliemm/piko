@@ -10,30 +10,17 @@ import android.view.ViewGroup;
 import java.util.Set;
 
 import app.morphe.extension.shared.Logger;
-import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.instagram.entity.ProfileInfo;
 import app.morphe.extension.instagram.utils.Pref;
-import app.morphe.extension.instagram.constants.UI;
 import app.morphe.extension.instagram.constants.Constants;
+import app.morphe.extension.instagram.patches.drawer.DrawerSettingsRow;
 import app.morphe.extension.instagram.patches.userprofile.ProfileMoreOption;
 
 public class UserProfileButton {
-    private static boolean isSettingsInActionBar;
     private static Set userProfileABPref;
 
     static {
         userProfileABPref = Pref.userProfileActionBarButtons();
-        if(userProfileABPref.contains(Constants.AB_SETTINGS_ICON)){
-            isSettingsInActionBar = true;
-        } else if(Pref.mainFeedActionBarButtons().contains(Constants.AB_SETTINGS_ICON)){
-            isSettingsInActionBar = true;
-        } else if(Pref.chatActionBarButtons().contains(Constants.AB_SETTINGS_ICON)){
-            isSettingsInActionBar = true;
-        } else if(Pref.inboxActionBarButtons().contains(Constants.AB_SETTINGS_ICON)){
-            isSettingsInActionBar = true;
-        } else{
-            isSettingsInActionBar = false;
-        }
     }
 
     public static void addButtons(ViewGroup viewGroup, Object object) {
@@ -41,12 +28,12 @@ public class UserProfileButton {
             ProfileInfo profileInfo = new ProfileInfo(object);
             Boolean isSelfProfile = profileInfo.isSelfProfile();
 
-            boolean showSettings = !isSettingsInActionBar && isSelfProfile;
             boolean showProfileOptions = !userProfileABPref.contains(Constants.AB_PROFILE_INFO_ICON)
                     && Pref.isMoreOptionsOnProfilePatched();
 
-            if (showSettings){
-                UI.pikoSettingsButton(viewGroup, showProfileOptions ? 0 : Dim.dp8);
+            // The settings entry lives in the slideout menu, so the profile keeps no button of its own.
+            if (isSelfProfile) {
+                DrawerSettingsRow.install(viewGroup.getContext());
             }
             if(showProfileOptions){
                 ProfileMoreOption.addProfileMoreOptionsButton(viewGroup, profileInfo);
