@@ -27,6 +27,7 @@
     <!-- Ghost Section -->
     <string name="piko_category_ghost">Modo Fantasma</string>
     <string name="piko_view_stories_anonymously">Ver stories anonimamente</string>
+    <string name="piko_pause_reels_watch_history">Pausar histórico de Reels assistidos</string>
     <string name="piko_view_live_anonymously">Assistir lives anonimamente</string>
     <string name="piko_disable_typing_status">Desativar o status de digitação</string>
     <string name="piko_disable_screenshot_detection">Desativar a detecção de captura de tela</string>
@@ -153,12 +154,10 @@
     <string name="piko_hidden_chats_desc">Adiciona uma opção para ocultar o chat ao menu de contexto pressione e segure, movendo a conversa para uma caixa de entrada privada, separada para cada conta.</string>
     <string name="piko_hidden_chats_hidden">Chat oculto</string>
     <string name="piko_hidden_chats_unhidden">Chat não oculto</string>
-    <string name="piko_hidden_chats_opened">Chats ocultos</string>
-    <string name="piko_hidden_chats_closed">Voltar à sua caixa de entrada</string>
+    <string name="piko_hidden_chats_unavailable">Não foi possível abrir o chats ocultos</string>
+    <string name="piko_view_hidden_chats">Ver conversas ocultas</string>
     <string name="piko_hidden_chats_mute">Silenciar chats ocultos</string>
     <string name="piko_hidden_chats_mute_desc">Não mostre notificações de mensagens de conversas que você ocultou</string>
-    <string name="piko_hidden_chats_taps">Toque para abrir conversas ocultas</string>
-    <string name="piko_hidden_chats_taps_desc">Toque no botão de mensagens essa quantidade de vezes seguidas para alternar entre sua caixa de entrada e suas conversas ocultas</string>
     <!-- DM Section -->
     <string name="piko_category_dm">Direct</string>
     <string name="piko_disable_disappearing_messages_gesture">Desative o recurso de mensagens que desaparecem deslizando o dedo sobre as mensagens</string>
@@ -191,6 +190,7 @@
     <string name="piko_customise_story_ring_size_desc">Alterar o tamanho do círculo da história em porcentagem</string>
     <string name="piko_disable_story_flipping">Desativar troca automática de stories</string>
     <string name="piko_disable_story_flipping_desc">Desativa ir para o próximo stories automaticamente.</string>
+    <string name="piko_disable_story_swipe_up_reply">Desativar reações rápidas aceleradas</string>
     <string name="piko_loop_story">Stories em loop</string>
     <string name="piko_loop_story_desc">Repetir o stories em loop</string>
     <string name="piko_hide_story_follow_button">Ocultar botão de seguir nos stories</string>
@@ -353,9 +353,6 @@
     <string name="piko_action_bar_button_settings_icon">Ícone de configurações</string>
     <string name="piko_action_bar_button_ghost_mode_icon">Ícone do modo fantasma</string>
     <string name="piko_action_bar_button_jump_oldest_icon">Ir para o ícone da mensagem mais antiga</string>
-    <string name="piko_jump_oldest_started">Para voltar à mensagem mais antiga, toque novamente para cancelar</string>
-    <string name="piko_jump_oldest_cancelled">Cancelado</string>
-    <string name="piko_jump_oldest_stopped">A espera por mensagens antigas foi interrompida. Toque novamente para tentar de novo.</string>
     <string name="piko_action_bar_button_profile_info_icon">Ícone de informações do perfil</string>
     <string name="piko_action_bar_button_create_icon">Ícone de Criar</string>
     <string name="piko_action_bar_button_notifications_icon">Ícone de notificação</string>

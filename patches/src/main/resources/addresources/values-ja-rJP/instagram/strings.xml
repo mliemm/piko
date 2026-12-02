@@ -27,6 +27,7 @@
     <!-- Ghost Section -->
     <string name="piko_category_ghost">匿名</string>
     <string name="piko_view_stories_anonymously">ストーリーを匿名で閲覧</string>
+    <string name="piko_pause_reels_watch_history">リールの視聴履歴を保存しない</string>
     <string name="piko_view_live_anonymously">ライブを匿名で視聴</string>
     <string name="piko_disable_typing_status">入力状態を非表示</string>
     <string name="piko_disable_screenshot_detection">スクリーンショットの検出を無効化</string>
@@ -124,6 +125,8 @@
     <string name="piko_follow_list_non_follower_badge_desc">自分の「フォロー中」一覧で、フォローされていないアカウントにステータスバッジを表示します</string>
     <string name="piko_resume_reels_after_scrolling">リールの再生位置を記憶</string>
     <string name="piko_resume_reels_after_scrolling_desc">別のリールにスクロールしたときに再生位置を記憶します</string>
+    <string name="piko_hide_reels_comment_bar">リールのコメントバーを非表示</string>
+    <string name="piko_hide_reels_comment_bar_desc">リールの下部にあるコメントバーを非表示にします</string>
     <string name="piko_improve_image_viewing">画像を高画質で表示</string>
     <string name="piko_improve_image_viewing_desc">サーバーから最大解像度の画像を取得します。動作が遅くなったり、アプリデータの容量が増えたり、古いレイアウトに切り替わったりする場合があります</string>
     <string name="piko_copy_comment">コメントをコピー</string>
@@ -153,12 +156,10 @@
     <string name="piko_hidden_chats_desc">チャットの長押しメニューに非表示オプションを追加し、チャットをアカウントごとに独立したプライベートメッセージトレイに移動できるようにします。</string>
     <string name="piko_hidden_chats_hidden">チャットを非表示にしました</string>
     <string name="piko_hidden_chats_unhidden">チャットの非表示を解除しました</string>
-    <string name="piko_hidden_chats_opened">非表示のチャット</string>
-    <string name="piko_hidden_chats_closed">メッセージに戻る</string>
+    <string name="piko_hidden_chats_unavailable">非表示のチャットを開けませんでした</string>
+    <string name="piko_view_hidden_chats">非表示のチャットを表示</string>
     <string name="piko_hidden_chats_mute">非表示のチャットをミュート</string>
     <string name="piko_hidden_chats_mute_desc">非表示にしたチャットからのメッセージ通知を表示しません</string>
-    <string name="piko_hidden_chats_taps">タップして非表示のチャットを開く</string>
-    <string name="piko_hidden_chats_taps_desc">この連続メッセージボタンをタップすると、受信トレイと非表示のチャットを切り替えられます</string>
     <!-- DM Section -->
     <string name="piko_category_dm">DM</string>
     <string name="piko_disable_disappearing_messages_gesture">消えるメッセージのスワイプ操作を無効化</string>
@@ -191,6 +192,7 @@
     <string name="piko_customise_story_ring_size_desc">ストーリー欄のアイコンのサイズをパーセントで変更します。</string>
     <string name="piko_disable_story_flipping">ストーリーの自動切り替えを無効化</string>
     <string name="piko_disable_story_flipping_desc">次のストーリーに自動で移動しないようにします</string>
+    <string name="piko_disable_story_swipe_up_reply">上にスワイプしてクイックリアクションを無効化</string>
     <string name="piko_loop_story">ストーリーをループ再生</string>
     <string name="piko_loop_story_desc">終了時に現在のストーリーを再生します</string>
     <string name="piko_hide_story_follow_button">ストーリーのフォローボタンを非表示</string>
@@ -353,9 +355,6 @@
     <string name="piko_action_bar_button_settings_icon">設定</string>
     <string name="piko_action_bar_button_ghost_mode_icon">匿名モード</string>
     <string name="piko_action_bar_button_jump_oldest_icon">最も古いメッセージに移動</string>
-    <string name="piko_jump_oldest_started">最も古いメッセージに移動して、もう一度タップするとキャンセルします</string>
-    <string name="piko_jump_oldest_cancelled">キャンセルされました</string>
-    <string name="piko_jump_oldest_stopped">古いメッセージの待機を停止しました。もう一度タップして再試行してください。</string>
     <string name="piko_action_bar_button_profile_info_icon">プロフィール情報</string>
     <string name="piko_action_bar_button_create_icon">作成</string>
     <string name="piko_action_bar_button_notifications_icon">通知</string>
@@ -530,6 +529,8 @@
     <string name="piko_rec_flag_82799_16_desc" formatted="false">"すべてのリールにシークバーを表示するには、この設定を無効にし、「シークバーを表示するリールの最短時間（秒）」を1にします。"</string>
     <string name="piko_rec_flag_82799_41_name" formatted="false">"シークバーを表示するリールの最短時間（秒）"</string>
     <string name="piko_rec_flag_82799_41_desc" formatted="false">"すべてのリールにシークバーを表示するには、最短時間を1秒にし、「短いリールのシークバーを非表示」を無効にします。"</string>
+    <string name="piko_rec_flag_102504_0_name" formatted="false">"リールのコメント入力欄の上にある絵文字バーを非表示"</string>
+    <string name="piko_rec_flag_102504_0_desc" formatted="false">"コメント欄の上にリールが表示される画面で有効です"</string>
     <string name="piko_rec_flag_98405_name" formatted="false">"DMで受け取った消える写真や動画のプレビューを表示"</string>
     <string name="piko_rec_flag_46551_name" formatted="false">"プロフィール写真の拡大を許可"</string>
     <string name="piko_rec_flag_46551_desc" formatted="false">"「アカウントのプライバシー」に、自分のプロフィール写真の拡大を許可するか選べる設定を追加します。"</string>
@@ -540,6 +541,8 @@
     <string name="piko_rec_flag_77064_desc" formatted="false">"通知とDMに適用します"</string>
     <string name="piko_rec_flag_91066_name" formatted="false">"通知設定を新しいデザインに変更"</string>
     <string name="piko_rec_flag_127260_name" formatted="false">"ストーリーズのいいねボタンを長押しして絵文字でリアクション"</string>
+    <string name="piko_rec_flag_107892_3_name" formatted="false">"ストーリーメニューのオーディオカードを表示"</string>
+    <string name="piko_rec_flag_107892_3_desc" formatted="false">"無効にすると、ストーリーメニューの曲名・アーティスト名・ジャケット画像を非表示にします"</string>
     <string name="piko_rec_flag_group_aa5ee1635c3d9669b9fc4b82e2cf511b_name" formatted="false">"Meta AIを開くボタンや案内を表示"</string>
     <string name="piko_rec_flag_group_aa5ee1635c3d9669b9fc4b82e2cf511b_desc" formatted="false">"無効にすると、Meta AIを開くボタンや案内を非表示にします"</string>
     <string name="piko_rec_flag_group_07c8e3234c2abbfa9b05d389252b1e48_name" formatted="false">"Meta AIの追加の案内やボタンを非表示"</string>
@@ -548,12 +551,14 @@
     <string name="piko_rec_flag_136724_7_desc" formatted="false">"対応するバージョンのMuseアプリがインストールされている場合は、ショートカットが表示されます"</string>
     <string name="piko_rec_flag_66222_6_name" formatted="false">"リールの下の「興味あり」「興味なし」ボタンを非表示"</string>
     <string name="piko_rec_flag_66222_6_desc" formatted="false">"広告以外のリールの下にあるボタンに適用します。その他のメニューには影響しません。"</string>
+    <string name="piko_rec_flag_101583_3_name" formatted="false">"リールの投稿者名の上に商品検索の候補を表示"</string>
     <string name="piko_rec_flag_55922_2_name" formatted="false">"リールのメニューに「興味あり」を表示"</string>
     <string name="piko_rec_flag_55922_2_desc" formatted="false">"新しい「その他」メニューで「興味あり」と「興味なし」を非表示にするには、この設定を無効にし、「リールメニューの『興味あり』『興味なし』の配置」を1にします。"</string>
     <string name="piko_rec_flag_84236_0_name" formatted="false">"リールメニューの「興味あり」「興味なし」の配置"</string>
     <string name="piko_rec_flag_84236_0_desc" formatted="false">"新しい「その他」メニューで「興味あり」と「興味なし」を非表示にするには、この値を1にし、「リールのメニューに『興味あり』を表示」を無効にします。"</string>
     <string name="piko_rec_flag_45023_0_name" formatted="false">"QRコードで共有"</string>
     <string name="piko_rec_flag_45023_0_desc" formatted="false">"投稿メニューの「QRコード」にも適用します"</string>
+    <string name="piko_rec_flag_97046_0_name" formatted="false">"リールメニューの「リミックス」と「シーケンス」を非表示"</string>
     <string name="piko_rec_flag_97046_1_name" formatted="false">"「すべてのリミックスを見る」を非表示"</string>
     <string name="piko_rec_flag_97046_1_desc" formatted="false">"リミックスできる元の投稿では、関連するリミックス項目もまとめて非表示になる場合があります"</string>
     <string name="piko_rec_flag_31983_10_name" formatted="false">"投稿メニューの「フォローをやめる」を非表示"</string>
@@ -565,6 +570,8 @@
     <string name="piko_rec_flag_94528_0_desc" formatted="false">"検索バーの代わりに画面上部に検索アイコンを表示します"</string>
     <string name="piko_rec_flag_75196_8_name" formatted="false">"DM受信箱のおすすめ表示までの時間（ミリ秒）"</string>
     <string name="piko_rec_flag_75196_8_desc" formatted="false">"待ち時間を9000000000ミリ秒にすると、DM受信箱のおすすめが実質的に表示されなくなります。"</string>
+    <string name="piko_rec_flag_79665_16_name" formatted="false">"スワイプ式のタブレイアウト"</string>
+    <string name="piko_rec_flag_79665_16_desc" formatted="false">"有効にすると、左右にスワイプしてメインタブを切り替えられます。無効にすると、ホーム画面の右上にメッセージボタンがある古いUIに戻ります"</string>
     <string name="piko_rec_flag_126024_12_name" formatted="false">"フローティングタブバー"</string>
     <string name="piko_rec_flag_126024_12_desc" formatted="false">"Homecomingのナビゲーションレイアウトでは利用できません"</string>
     <string name="piko_rec_flag_126411_0_name" formatted="false">"選択中のタブに丸みのある背景を表示"</string>

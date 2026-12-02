@@ -247,7 +247,6 @@
     <string name="piko_action_bar_button_video_call_icon">Ikon panggilan video</string>
     <string name="piko_action_bar_button_settings_icon">Ikon pengaturan</string>
     <string name="piko_action_bar_button_ghost_mode_icon">Ikon mode hantu</string>
-    <string name="piko_jump_oldest_cancelled">Dibatalkan</string>
     <string name="piko_action_bar_button_profile_info_icon">Ikon info profil</string>
     <string name="piko_action_bar_button_create_icon">Ikon buat</string>
     <string name="piko_action_bar_button_notifications_icon">Ikon pemberitahuan</string>

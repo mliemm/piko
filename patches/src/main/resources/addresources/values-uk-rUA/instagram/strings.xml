@@ -27,6 +27,7 @@
     <!-- Ghost Section -->
     <string name="piko_category_ghost">Режим невидимки</string>
     <string name="piko_view_stories_anonymously">Переглядати історії анонімно</string>
+    <string name="piko_pause_reels_watch_history">Призупинити історію переглядів Reels</string>
     <string name="piko_view_live_anonymously">Переглядати прямі ефіри анонімно</string>
     <string name="piko_disable_typing_status">Приховати статус набору тексту</string>
     <string name="piko_disable_screenshot_detection">Вимкнути виявлення знімків екрана</string>
@@ -124,6 +125,8 @@
     <string name="piko_follow_list_non_follower_badge_desc">Додає значок у рядках у вашому власному списку підписок для акаунтів, які не підписані на вас у відповідь</string>
     <string name="piko_resume_reels_after_scrolling">Запам\'ятовувати позицію відтворення в Reels</string>
     <string name="piko_resume_reels_after_scrolling_desc">Запам\'ятовує позицію відтворення, коли ви перегортаєте на інший Reel</string>
+    <string name="piko_hide_reels_comment_bar">Приховати панель коментарів у Reels</string>
+    <string name="piko_hide_reels_comment_bar_desc">Приховує панель коментарів унизу Reels</string>
     <string name="piko_improve_image_viewing">Покращити якість перегляду зображень</string>
     <string name="piko_improve_image_viewing_desc">Отримувати зображення з сервера в максимальній роздільній здатності</string>
     <string name="piko_copy_comment">Скопіювати коментар</string>
@@ -153,12 +156,10 @@
     <string name="piko_hidden_chats_desc">Додає опцію приховування в меню тривалого натискання на чат, яка переміщує його до приватної папки «Вхідні», окремо для кожного акаунта.</string>
     <string name="piko_hidden_chats_hidden">Чат приховано</string>
     <string name="piko_hidden_chats_unhidden">Чат більше не приховано</string>
-    <string name="piko_hidden_chats_opened">Приховані чати</string>
-    <string name="piko_hidden_chats_closed">Назад до папки «Вхідні»</string>
+    <string name="piko_hidden_chats_unavailable">Не вдалося відкрити приховані чати</string>
+    <string name="piko_view_hidden_chats">Переглянути приховані чати</string>
     <string name="piko_hidden_chats_mute">Вимкнути сповіщення прихованих чатів</string>
     <string name="piko_hidden_chats_mute_desc">Не показувати сповіщення про повідомлення з чатів, які ви приховали</string>
-    <string name="piko_hidden_chats_taps">Натискання для відкриття прихованих чатів</string>
-    <string name="piko_hidden_chats_taps_desc">Натисніть кнопку повідомлень таку кількість разів поспіль, щоб перемикатися між папкою «Вхідні» та прихованими чатами</string>
     <!-- DM Section -->
     <string name="piko_category_dm">Повідомлення DM</string>
     <string name="piko_disable_disappearing_messages_gesture">Вимкнути змахування для зникаючих повідомлень</string>
@@ -191,6 +192,7 @@
     <string name="piko_customise_story_ring_size_desc">Змінити розмір кільця історій у відсотках</string>
     <string name="piko_disable_story_flipping">Вимкнути перегортання історій</string>
     <string name="piko_disable_story_flipping_desc">Вимкнути автоматичний перехід до наступної історії</string>
+    <string name="piko_disable_story_swipe_up_reply">Вимкнути швидкі реакції проведенням угору</string>
     <string name="piko_loop_story">Зациклювати історію</string>
     <string name="piko_loop_story_desc">Повторювати поточну історію після її завершення</string>
     <string name="piko_hide_story_follow_button">Приховати кнопку підписки в історіях</string>
@@ -353,9 +355,6 @@
     <string name="piko_action_bar_button_settings_icon">Піктограма налаштувань</string>
     <string name="piko_action_bar_button_ghost_mode_icon">Піктограма режиму «невидимки»</string>
     <string name="piko_action_bar_button_jump_oldest_icon">Значок переходу до найстарішого повідомлення</string>
-    <string name="piko_jump_oldest_started">Перехід до найстарішого повідомлення, торкніться знову для скасування</string>
-    <string name="piko_jump_oldest_cancelled">Скасовано</string>
-    <string name="piko_jump_oldest_stopped">Очікування старіших повідомлень зупинено. Торкніться знову, щоб повторити спробу.</string>
     <string name="piko_action_bar_button_profile_info_icon">Піктограма інформації профілю</string>
     <string name="piko_action_bar_button_create_icon">Значок «Створити»</string>
     <string name="piko_action_bar_button_notifications_icon">Значок сповіщень</string>
@@ -530,6 +529,8 @@
     <string name="piko_rec_flag_82799_16_desc" formatted="false">"Вимкніть і встановіть для «Мінімальна тривалість Reel для смуги перемотування» значення 1, щоб показувати смугу перемотування на всіх Reels"</string>
     <string name="piko_rec_flag_82799_41_name" formatted="false">"Мінімальна тривалість Reel для смуги перемотування"</string>
     <string name="piko_rec_flag_82799_41_desc" formatted="false">"Встановіть значення 1 і вимкніть «Приховувати смугу перемотування на коротких Reels», щоб показувати смугу перемотування на всіх Reels"</string>
+    <string name="piko_rec_flag_102504_0_name" formatted="false">"Приховати панель емодзі в коментарях Reels"</string>
+    <string name="piko_rec_flag_102504_0_desc" formatted="false">"Застосовується, коли Reel залишається видимим над коментарями"</string>
     <string name="piko_rec_flag_98405_name" formatted="false">"Показувати спойлер тимчасового фото/відео в Direct"</string>
     <string name="piko_rec_flag_46551_name" formatted="false">"Дозволити розгортання фото профілю"</string>
     <string name="piko_rec_flag_46551_desc" formatted="false">"Відображає нову кнопку в розділі налаштувань «Конфіденційність облікового запису», яка дозволяє користувачам вмикати або вимикати масштабування фото профілю."</string>
@@ -540,6 +541,8 @@
     <string name="piko_rec_flag_77064_desc" formatted="false">"для сповіщень і в Direct"</string>
     <string name="piko_rec_flag_91066_name" formatted="false">"Оновлений дизайн налаштувань сповіщень"</string>
     <string name="piko_rec_flag_127260_name" formatted="false">"Надсилати швидкі реакції емодзі тривалим натисканням кнопки вподобання історії"</string>
+    <string name="piko_rec_flag_107892_3_name" formatted="false">"Показувати картку аудіо в меню історії"</string>
+    <string name="piko_rec_flag_107892_3_desc" formatted="false">"Вимкніть, щоб приховати назву пісні, виконавця та обкладинку в меню історії"</string>
     <string name="piko_rec_flag_group_aa5ee1635c3d9669b9fc4b82e2cf511b_name" formatted="false">"Показувати точки входу та підказки Meta AI"</string>
     <string name="piko_rec_flag_group_aa5ee1635c3d9669b9fc4b82e2cf511b_desc" formatted="false">"Вимкніть, щоб приховати точки входу та підказки Meta AI"</string>
     <string name="piko_rec_flag_group_07c8e3234c2abbfa9b05d389252b1e48_name" formatted="false">"Приховати додаткові підказки та точки входу Meta AI"</string>
@@ -554,6 +557,7 @@
     <string name="piko_rec_flag_84236_0_desc" formatted="false">"Встановіть значення 1 і вимкніть пункт «Цікавить» у меню Reels, щоб приховати обидва параметри відгуку в оновленому додатковому меню"</string>
     <string name="piko_rec_flag_45023_0_name" formatted="false">"Поширення за допомогою QR-коду"</string>
     <string name="piko_rec_flag_45023_0_desc" formatted="false">"Також керує параметром QR-коду в меню допису"</string>
+    <string name="piko_rec_flag_97046_0_name" formatted="false">"Приховати «Ремікс» і «Послідовність» у меню Reels"</string>
     <string name="piko_rec_flag_97046_1_name" formatted="false">"Приховати пункт «Переглянути всі ремікси»"</string>
     <string name="piko_rec_flag_97046_1_desc" formatted="false">"Також може приховувати згруповані параметри реміксів на відповідних оригінальних дописах"</string>
     <string name="piko_rec_flag_31983_10_name" formatted="false">"Приховати пункт «Відписатися» в меню допису"</string>
@@ -565,6 +569,8 @@
     <string name="piko_rec_flag_94528_0_desc" formatted="false">"Замінює панель пошуку значком пошуку в заголовку"</string>
     <string name="piko_rec_flag_75196_8_name" formatted="false">"Пропозиції у вхідних повідомленнях Direct"</string>
     <string name="piko_rec_flag_75196_8_desc" formatted="false">"Встановіть значення 9000000000, щоб приховати пропозиції у вхідних повідомленнях Direct"</string>
+    <string name="piko_rec_flag_79665_16_name" formatted="false">"Макет вкладок із перегортанням"</string>
+    <string name="piko_rec_flag_79665_16_desc" formatted="false">"Виберіть «Увімкнути», щоб перемикатися між основними вкладками проведенням ліворуч або праворуч. Виберіть «Вимкнути», щоб використовувати класичний макет із кнопкою повідомлень у верхньому правому куті головної стрічки"</string>
     <string name="piko_rec_flag_126024_12_name" formatted="false">"Плаваюча панель вкладок"</string>
     <string name="piko_rec_flag_126024_12_desc" formatted="false">"Недоступно з макетом навігації Homecoming"</string>
     <string name="piko_rec_flag_126411_0_name" formatted="false">"Овальний фон для вибраної вкладки"</string>

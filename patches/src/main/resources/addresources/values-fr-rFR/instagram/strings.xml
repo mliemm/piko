@@ -153,12 +153,8 @@
     <string name="piko_hidden_chats_desc">Ajoute une option de masquage au menu qui apparaît lorsque vous appuyez longuement sur un chat. Cette option déplace le chat vers une boîte de réception privée, distincte pour chaque compte.</string>
     <string name="piko_hidden_chats_hidden">Chat masqué</string>
     <string name="piko_hidden_chats_unhidden">Chat réaffiché</string>
-    <string name="piko_hidden_chats_opened">Chats masqués</string>
-    <string name="piko_hidden_chats_closed">Retour à votre boîte de réception</string>
     <string name="piko_hidden_chats_mute">Mettre en sourdine les chats masqués</string>
     <string name="piko_hidden_chats_mute_desc">Ne pas afficher les notifications des messages provenant des chats que vous avez masqués</string>
-    <string name="piko_hidden_chats_taps">Appuis pour ouvrir les chats masqués</string>
-    <string name="piko_hidden_chats_taps_desc">Appuyez sur le bouton des messages ce nombre de fois d\'affilée pour basculer entre votre boîte de réception et vos chats masqués</string>
     <!-- DM Section -->
     <string name="piko_category_dm">Messages privés</string>
     <string name="piko_disable_disappearing_messages_gesture">Désactiver le balayage pour les messages éphémères</string>
@@ -353,9 +349,6 @@
     <string name="piko_action_bar_button_settings_icon">Icône des paramètres</string>
     <string name="piko_action_bar_button_ghost_mode_icon">Icône du mode fantôme</string>
     <string name="piko_action_bar_button_jump_oldest_icon">Icône pour accéder au message le plus ancien</string>
-    <string name="piko_jump_oldest_started">Accès au message le plus ancien en cours, appuyez à nouveau pour annuler</string>
-    <string name="piko_jump_oldest_cancelled">Annulé</string>
-    <string name="piko_jump_oldest_stopped">Arrêt du chargement des anciens messages. Appuyez à nouveau pour réessayer.</string>
     <string name="piko_action_bar_button_profile_info_icon">Icône des informations du profil</string>
     <string name="piko_action_bar_button_create_icon">Icône \'Créer\'</string>
     <string name="piko_action_bar_button_notifications_icon">Icône \'Notifications\'</string>
