@@ -23,6 +23,7 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.DialogInterface;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
@@ -261,7 +262,13 @@ public class DownloadUtils {
             position = position < 1 ? 0 : position;
             MediaData mediaInfo = new MediaData(mediaObject, userSession);
             if (directDownloadEnabled()) {
-                downloadMedia(context, mediaInfo, position, MediaType.ANY);
+                // One tap saves a whole carousel; a long press opens the menu to pick single items.
+                DownloadMediaGroup group = DownloadMediaGroup.carousel(mediaInfo);
+                if (group.size() > 1) {
+                    downloadAllMedia(context, group);
+                } else {
+                    downloadMedia(context, mediaInfo, position, MediaType.ANY);
+                }
             } else {
                 downloadDialogBox(context, mediaInfo, position, DownloadMediaGroup.carousel(mediaInfo), null);
             }
@@ -279,7 +286,7 @@ public class DownloadUtils {
     static boolean onPostDownloadLongClick(Context context, UserSession session, Object mediaObject, int position) {
         try {
             MediaData post = new MediaData(mediaObject, session);
-            downloadAllOrShowOptions(context, post, Math.max(0, position), DownloadMediaGroup.carousel(post));
+            downloadDialogBox(context, post, Math.max(0, position), DownloadMediaGroup.carousel(post), null);
         } catch (Exception e) {
             Logger.printException(() -> "Error on download button long press", e);
             Utils.showToastShort(str("piko_download_failed_media"));
@@ -909,7 +916,56 @@ public class DownloadUtils {
         button.setContentDescription(str("piko_download_current_media"));
         button.setPadding(model.getPaddingLeft(), model.getPaddingTop(), model.getPaddingRight(), model.getPaddingBottom());
         row.addView(button, row.indexOfChild(model), cloneLayoutParams(model));
+        // The toolbar's layout differs between stories (an own highlight is not a friend's story), and a
+        // slot copied from the like button can land on top of or under a neighbour. Check where it ended up.
+        View.OnLayoutChangeListener keepClear = (v, l, t, r, b, ol, ot, or, ob) -> keepStoryButtonClear(row, button);
+        row.addOnLayoutChangeListener(keepClear);
+        button.addOnLayoutChangeListener(keepClear);
         return button;
+    }
+
+    /**
+     * Moves the story download button out from under or over its neighbours. When its laid out box
+     * touches another visible child of the toolbar row it is shifted, by translation only, to the free
+     * side of the other children; when neither side has room it is hidden until the layout changes.
+     */
+    static void keepStoryButtonClear(ViewGroup row, View button) {
+        try {
+            if (button.getParent() != row || button.getWidth() == 0 || button.getHeight() == 0) return;
+            Rect others = null;
+            Rect mine = new Rect(button.getLeft(), button.getTop(), button.getRight(), button.getBottom());
+            boolean touches = false;
+            for (int i = 0; i < row.getChildCount(); i++) {
+                View child = row.getChildAt(i);
+                if (child == button || child.getVisibility() != View.VISIBLE
+                        || child.getWidth() == 0 || child.getHeight() == 0 || child.getAlpha() == 0f) continue;
+                int dx = Math.round(child.getTranslationX()), dy = Math.round(child.getTranslationY());
+                Rect box = new Rect(child.getLeft() + dx, child.getTop() + dy, child.getRight() + dx, child.getBottom() + dy);
+                if (others == null) others = new Rect(box); else others.union(box);
+                if (Rect.intersects(mine, box)) touches = true;
+            }
+            if (others == null || !touches) {
+                if (button.getTranslationX() != 0f || button.getTranslationY() != 0f) {
+                    button.setTranslationX(0f);
+                    button.setTranslationY(0f);
+                }
+                if (button.getVisibility() == View.INVISIBLE) button.setVisibility(View.VISIBLE);
+                return;
+            }
+            int width = mine.width();
+            int x;
+            if (others.left - width >= 0) x = others.left - width;
+            else if (others.right + width <= row.getWidth()) x = others.right;
+            else {
+                button.setVisibility(View.INVISIBLE);
+                return;
+            }
+            button.setTranslationX(x - mine.left);
+            button.setTranslationY(others.centerY() - mine.height() / 2f - mine.top);
+            if (button.getVisibility() == View.INVISIBLE) button.setVisibility(View.VISIBLE);
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "keepStoryButtonClear failure", failure);
+        }
     }
 
     private static void downloadStory(View anchor, UserSession userSession, Object media, Object reel, boolean longPress) {

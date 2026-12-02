@@ -12,14 +12,17 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.database.Cursor;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.provider.DocumentsContract;
+import android.provider.MediaStore;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -85,7 +88,8 @@ public class MediaDownloader {
     public void enqueueBatch(List<DownloadRequest> requests) {
         List<DownloadRequest> batch = new ArrayList<>(requests);
         if (batch.isEmpty()) return;
-        if (!StorageUtils.checkStoragePermissions()) {
+        // With no folder chosen, Android 10+ saves to Download/Instagram, so a profile without a folder picker still downloads.
+        if (!StorageUtils.checkStoragePermissions() && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             StorageUtils.allowStorageAccess();
             return;
         }
@@ -114,17 +118,30 @@ public class MediaDownloader {
 
             notificationManager.notify(notificationId, builder.build());
 
+            boolean alreadySaved;
             synchronized (CREATE_DOCUMENT_LOCK) {
-                Uri targetDirectoryUri = getTargetDirectoryUri(request);
-                request.fileName = DownloadFileNames.findAvailable(
-                        request.fileName, getChildNames(targetDirectoryUri)
-                );
-                outputDocumentUri = DocumentsContract.createDocument(
-                        context.getContentResolver(),
-                        targetDirectoryUri,
-                        getMimeType(request.fileName),
-                        request.fileName
-                );
+                if (StorageUtils.getDownloadTreeUri() == null) {
+                    outputDocumentUri = createInDownloads(request);
+                    alreadySaved = outputDocumentUri == null;
+                } else {
+                    Uri targetDirectoryUri = getTargetDirectoryUri(request);
+                    // Names carry the media id, so a file with this name is this media already saved.
+                    // ponytail: a download killed mid file also counts as saved; delete it to fetch again.
+                    alreadySaved = getChildNames(targetDirectoryUri).contains(request.fileName);
+                    if (!alreadySaved) {
+                        outputDocumentUri = DocumentsContract.createDocument(
+                                context.getContentResolver(),
+                                targetDirectoryUri,
+                                getMimeType(request.fileName),
+                                request.fileName
+                        );
+                    }
+                }
+            }
+            if (alreadySaved) {
+                notificationManager.cancel(notificationId);
+                showToast("Already downloaded: " + request.fileName);
+                return;
             }
             if (outputDocumentUri == null) {
                 throw new IOException("Could not create download file");
@@ -162,7 +179,11 @@ public class MediaDownloader {
         } catch (Exception | LinkageError e) {
             if (!downloadCompleted && outputDocumentUri != null) {
                 try {
-                    DocumentsContract.deleteDocument(context.getContentResolver(), outputDocumentUri);
+                    if (DocumentsContract.isDocumentUri(context, outputDocumentUri)) {
+                        DocumentsContract.deleteDocument(context.getContentResolver(), outputDocumentUri);
+                    } else {
+                        context.getContentResolver().delete(outputDocumentUri, null, null);
+                    }
                 } catch (Exception ignored) {}
             }
             PikoUtils.logger(e);
@@ -346,6 +367,29 @@ public class MediaDownloader {
 
     private void showToast(String msg) {
         mainHandler.post(() -> PikoUtils.toast(msg));
+    }
+
+    /** Returns null when this file is already in the folder. */
+    @android.annotation.TargetApi(Build.VERSION_CODES.Q)
+    private Uri createInDownloads(DownloadRequest request) throws IOException {
+        String relativePath = Environment.DIRECTORY_DOWNLOADS + "/Instagram/";
+        if (request.subFolder != null && !request.subFolder.isBlank()) {
+            relativePath += request.subFolder.replaceAll("^/+|/+$", "") + "/";
+        }
+        Uri collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+        try (Cursor cursor = context.getContentResolver().query(collection,
+                new String[]{MediaStore.MediaColumns._ID},
+                MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?",
+                new String[]{relativePath, request.fileName}, null)) {
+            if (cursor != null && cursor.getCount() > 0) return null;
+        }
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, request.fileName);
+        values.put(MediaStore.MediaColumns.MIME_TYPE, getMimeType(request.fileName));
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath);
+        Uri uri = context.getContentResolver().insert(collection, values);
+        if (uri == null) throw new IOException("Could not create download file");
+        return uri;
     }
 
     private Uri getTargetDirectoryUri(DownloadRequest request) throws Exception {

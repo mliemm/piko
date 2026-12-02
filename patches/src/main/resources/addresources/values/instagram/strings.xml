@@ -185,6 +185,9 @@
     <string name="piko_category_story">Story</string>
     <string name="piko_view_story_mentions">View story mentions</string>
     <string name="piko_vsm_title">Story mentions</string>
+    <string name="piko_story_mentions_pill">Tagged accounts button</string>
+    <string name="piko_story_mentions_pill_desc">Show a drop down of tagged accounts at the top of a story</string>
+    <string name="piko_story_mentions_pill_label">tagged</string>
     <string name="piko_vsm_no_mentions">No mentions on this story</string>
     <string name="piko_mark_story_seen">Mark as seen</string>
     <string name="piko_story_seen_pending">Marking as seen</string>
@@ -509,4 +512,10 @@
     <string name="piko_media_activity">activity</string>
     <string name="piko_patch_theme">Theme</string>
     <string name="piko_patch_settings">Add settings</string>
+    <string name="piko_check_for_updates">Check for Piko updates</string>
+    <string name="piko_check_for_updates_desc">Asks patch.mliem.com once a day whether a newer build is out, and offers to install it.</string>
+    <string name="piko_check_update_now">Check for an update now</string>
+    <string name="piko_check_update_now_desc">Asks patch.mliem.com for a newer build and offers to install it. Works even with the daily check off.</string>
+    <string name="piko_update">Update</string>
+    <string name="piko_dismiss">Dismiss</string>
 </resources>

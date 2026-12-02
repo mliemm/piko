@@ -17,6 +17,7 @@ import java.lang.ref.WeakReference;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.instagram.patches.SiteUpdate;
 import app.morphe.extension.instagram.settings.ActivityHook;
 import app.morphe.extension.instagram.constants.Constants;
 import app.morphe.extension.instagram.settings.preference.fragments.FragmentHook;
@@ -69,6 +70,9 @@ public class ButtonPref extends Preference {
                             || key.equals("piko_export_pref") || key.equals("piko_import_pref")
                             || key.equals("piko_download_set_path") || key.equals("piko_pref_add_font")) {
                         ActivityHook.launchFragment((Activity) context, key);
+
+                    } else if (key.equals("piko_check_update_now")) {
+                        SiteUpdate.checkNow(context);
 
                     } else if (key.equals("piko_reset_pref")) {
                         InstaUtils.showResetSettingsDialog(context);
@@ -159,6 +163,7 @@ public class ButtonPref extends Preference {
                 || key.equals("piko_export_pref")
                 || key.equals("piko_import_pref")
                 || key.equals("piko_reset_pref")
+                || key.equals("piko_check_update_now")
                 || key.equals("piko_focus_lock_action")
                 || key.equals("piko_download_set_path")
                 || key.equals("piko_export_experiment_list")

@@ -18,6 +18,7 @@ import app.crimera.patches.instagram.misc.actionBar.userProfileActionBarButton.u
 import app.crimera.patches.instagram.misc.buildExpiredPopup.removeBuildExpiredPopupPatch
 import app.crimera.patches.instagram.misc.dm.hideChatCallButtonsPatch
 import app.crimera.patches.instagram.misc.extension.hooks.instagramInitHook
+import app.crimera.patches.instagram.misc.updates.installPermissionPatch
 import app.crimera.patches.instagram.misc.extension.sharedExtensionPatch
 import app.crimera.patches.instagram.misc.hookFlags.hookFlagsPatch
 import app.crimera.patches.instagram.misc.notification.fixDirectNotificationActionCrashPatch
@@ -102,6 +103,7 @@ val settingsPatch =
     ) {
         compatibleWith(COMPATIBILITY_INSTAGRAM)
         dependsOn(
+            installPermissionPatch,
             sharedExtensionPatch,
             settingsResourcePatch,
             nativeSettingsSwitchStylePatch,
@@ -291,15 +293,17 @@ val settingsPatch =
                 )
             }
 
-            // For welcome message.
+            // For the update check and the welcome message.
             MainFeedFragmentOnCreateFingerprint.let {
                 val contextResultIndex = it.instructionMatches.last().index
                 val contextRegister = it.instructionMatches.last().getInstruction<OneRegisterInstruction>().registerA
 
-                it.method.addInstruction(
+                it.method.addInstructions(
                     contextResultIndex + 1,
-                    "invoke-static/range {v$contextRegister .. v$contextRegister}, " +
-                        "$PATCHES_DESCRIPTOR/WelcomeMessage;->openWelcomeMessage(Landroid/content/Context;)V",
+                    """
+                    invoke-static/range {v$contextRegister .. v$contextRegister}, $PATCHES_DESCRIPTOR/SiteUpdate;->onOpening(Landroid/content/Context;)V
+                    invoke-static/range {v$contextRegister .. v$contextRegister}, $PATCHES_DESCRIPTOR/WelcomeMessage;->openWelcomeMessage(Landroid/content/Context;)V
+                    """.trimIndent(),
                 )
             }
         }

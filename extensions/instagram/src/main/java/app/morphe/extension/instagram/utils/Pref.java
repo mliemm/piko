@@ -368,6 +368,10 @@ public class Pref {
         return SharedPref.getBooleanPref(Settings.HIDE_STORY_FOLLOW_BUTTON) ? 0 : original;
     }
 
+    public static boolean storyMentionsPill() {
+        return SharedPref.getBooleanPref(Settings.STORY_MENTIONS_PILL);
+    }
+
     public static boolean viewStoryMentions() {
         return SharedPref.getBooleanPref(Settings.VIEW_STORY_MENTIONS);
     }

@@ -1194,12 +1194,33 @@ public class ScreenBuilder {
                     )
             );
         }
+        addPreference(
+                helper.switchPreference(
+                        str("piko_check_for_updates"),
+                        str("piko_check_for_updates_desc"),
+                        Settings.CHECK_FOR_UPDATES
+                )
+        );
+        addPreference(
+                helper.buttonPreference(
+                        str("piko_check_update_now"),
+                        str("piko_check_update_now_desc"),
+                        "piko_check_update_now"
+                )
+        );
         if (SettingsStatus.viewStoryMentions) {
             addPreference(
                     helper.switchPreference(
                             str("piko_view_story_mentions"),
                             "",
                             Settings.VIEW_STORY_MENTIONS
+                    )
+            );
+            addPreference(
+                    helper.switchPreference(
+                            str("piko_story_mentions_pill"),
+                            str("piko_story_mentions_pill_desc"),
+                            Settings.STORY_MENTIONS_PILL
                     )
             );
         }
