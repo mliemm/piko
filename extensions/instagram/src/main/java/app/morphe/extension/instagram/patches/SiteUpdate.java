@@ -21,6 +21,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.TypedValue;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -310,13 +315,11 @@ public final class SiteUpdate {
             if (activity.isFinishing() || activity.isDestroyed()) return;
             AlertDialog dialog = new AlertDialog.Builder(activity)
                     .setTitle("Piko " + latest.version + " is out")
-                    .setMessage("You have build " + installed + ". " + latest.version
-                            + " is on patch.mliem.com.\n\nUpdate downloads it and installs it over this app.")
-                    .setPositiveButton(IgStr.str("piko_update"), (ignored, which) -> {
-                        Thread worker = new Thread(() -> install(activity, latest), "piko-update-install");
-                        worker.setDaemon(true);
-                        worker.start();
-                    })
+                    .setMessage("You have " + installedName(context, installed) + ". " + latest.version
+                            + sizeOf(latest) + " is on patch.mliem.com.\n\n"
+                            + "Update downloads it and installs it over this app.")
+                    .setPositiveButton(IgStr.str("piko_update"), (ignored, which) ->
+                            startInstall(activity, latest))
                     .setNegativeButton(IgStr.str("piko_dismiss"), (ignored, which) ->
                             SharedPref.setStringPref("update_dismissed", latest.key))
                     .create();
@@ -324,6 +327,134 @@ public final class SiteUpdate {
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Could not show the site update card", failure);
         }
+    }
+
+    /** The build's size for the card, or nothing when the answer gave none. */
+    static String sizeOf(Latest latest) {
+        return latest.size > 0 ? " (" + megabytes(latest.size) + ")" : "";
+    }
+
+    /** The installed version name, or the build number when it can't be read. */
+    static String installedName(Context context, long installed) {
+        try {
+            String name = context.getPackageManager()
+                    .getPackageInfo(context.getPackageName(), 0).versionName;
+            return name == null || name.isEmpty() ? "build " + installed : name;
+        } catch (PackageManager.NameNotFoundException | RuntimeException failure) {
+            return "build " + installed;
+        }
+    }
+
+    static String megabytes(long bytes) {
+        return String.format(Locale.US, "%.0f MB", bytes / (1024.0 * 1024.0));
+    }
+
+    /** Guards against a second tap opening a second session while one is running. */
+    private static volatile boolean installing;
+
+    /**
+     * Shows the download card and runs the install on a worker. The card stays up until the session
+     * is committed or the attempt fails, so a tap always answers with something.
+     */
+    static void startInstall(Activity activity, Latest latest) {
+        if (installing) return;
+        installing = true;
+        ProgressCard card = new ProgressCard(activity, latest);
+        card.show();
+        Thread worker = new Thread(() -> {
+            String failure = null;
+            try {
+                failure = install(activity, latest, card);
+            } catch (RuntimeException unexpected) {
+                Logger.printException(() -> "Could not install the update", unexpected);
+                failure = "Could not install the update";
+            } finally {
+                installing = false;
+                card.dismiss();
+            }
+            if (failure != null) {
+                String message = failure;
+                new Handler(Looper.getMainLooper()).post(() -> Utils.showToastLong(message));
+            }
+        }, "piko-update-install");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    /**
+     * The card shown while the build downloads. Its bar is updated from the worker, and only when
+     * the whole percent changes, so a 160 MB download doesn't post thousands of updates.
+     */
+    static final class ProgressCard {
+        private final AlertDialog dialog;
+        private final ProgressBar bar;
+        private final TextView status;
+        private final long total;
+        /** Below every real percent, so the first update always posts, including an unknown size. */
+        private volatile int lastPercent = Integer.MIN_VALUE;
+
+        ProgressCard(Activity activity, Latest latest) {
+            total = latest.size;
+            LinearLayout body = new LinearLayout(activity);
+            body.setOrientation(LinearLayout.VERTICAL);
+            int padding = dp(activity, 24);
+            body.setPadding(padding, padding, padding, 0);
+
+            status = new TextView(activity);
+            status.setText("Starting the download");
+            body.addView(status);
+
+            bar = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
+            bar.setMax(100);
+            bar.setIndeterminate(total <= 0);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.topMargin = dp(activity, 16);
+            body.addView(bar, params);
+
+            dialog = new AlertDialog.Builder(activity)
+                    .setTitle("Updating to " + latest.version)
+                    .setView(body)
+                    .setCancelable(false)
+                    .create();
+        }
+
+        void show() {
+            try {
+                dialog.show();
+            } catch (RuntimeException failure) {
+                Logger.printException(() -> "Could not show the download card", failure);
+            }
+        }
+
+        void dismiss() {
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    dialog.dismiss();
+                } catch (RuntimeException gone) {
+                    // The screen went away with the card.
+                }
+            });
+        }
+
+        /** Called on the worker with the bytes written so far. */
+        void progress(long written) {
+            int percent = total > 0 ? (int) Math.min(100, written * 100 / total) : -1;
+            if (percent == lastPercent) return;
+            lastPercent = percent;
+            String text = percent >= 0
+                    ? percent + "% of " + megabytes(total)
+                    : megabytes(written) + " downloaded";
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (percent >= 0) bar.setProgress(percent);
+                status.setText(text);
+            });
+        }
+    }
+
+    static int dp(Context context, int value) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, value, context.getResources().getDisplayMetrics()));
     }
 
     /**
@@ -336,14 +467,16 @@ public final class SiteUpdate {
      * action" and an intent for its own confirmation screen, and shows nothing until the app starts
      * that intent. So a receiver listens for the answer while the install runs, starts the screen,
      * and goes away on any other answer.
+     *
+     * <p>Answers null when the session was committed, or what went wrong for the reader.
      */
-    static void install(Activity activity, Latest latest) {
+    static String install(Activity activity, Latest latest, ProgressCard card) {
         Context context = activity.getApplicationContext();
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                     && !context.getPackageManager().canRequestPackageInstalls()) {
                 new Handler(Looper.getMainLooper()).post(() -> askForPermission(activity));
-                return;
+                return null;
             }
             PackageInstaller installer = context.getPackageManager().getPackageInstaller();
             BroadcastReceiver listener = null;
@@ -355,10 +488,10 @@ public final class SiteUpdate {
             try (PackageInstaller.Session session = installer.openSession(id)) {
                 String digest;
                 try (OutputStream out = session.openWrite("piko.apk", 0, latest.size)) {
-                    digest = download(latest.url, out);
+                    digest = download(latest.url, out, card);
                     if (!digest.equalsIgnoreCase(latest.sha256)) {
                         session.abandon();
-                        return;
+                        return "The download did not match the published digest";
                     }
                     session.fsync(out);
                 }
@@ -368,8 +501,10 @@ public final class SiteUpdate {
             } finally {
                 if (!committed && listener != null) stopListening(context, listener);
             }
+            return null;
         } catch (IOException | RuntimeException failure) {
             Logger.printException(() -> "Could not install the update", failure);
+            return "Could not download the update";
         }
     }
 
@@ -442,7 +577,7 @@ public final class SiteUpdate {
     }
 
     /** Copies the answer into {@code out} and answers its SHA-256 in lower case hex. */
-    static String download(String url, OutputStream out) throws IOException {
+    static String download(String url, OutputStream out, ProgressCard card) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         try {
             connection.setInstanceFollowRedirects(false);
@@ -453,11 +588,14 @@ public final class SiteUpdate {
             int code = connection.getResponseCode();
             if (code != HttpURLConnection.HTTP_OK) throw new IOException("The download answered " + code);
             MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
+            long written = 0;
             try (InputStream in = connection.getInputStream()) {
                 byte[] buffer = new byte[64 * 1024];
                 for (int read; (read = in.read(buffer)) != -1; ) {
                     sha256.update(buffer, 0, read);
                     out.write(buffer, 0, read);
+                    written += read;
+                    card.progress(written);
                 }
             }
             return hex(sha256.digest());
