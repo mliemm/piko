@@ -514,7 +514,27 @@ public class Pref {
     }
 
     public static Set<String> mainFeedActionBarButtons() {
-        return loadAndMigrateActionBarButtons(Settings.ACTION_BAR_MAIN_FEED, true);
+        return withSettingsIcon(loadAndMigrateActionBarButtons(Settings.ACTION_BAR_MAIN_FEED, true));
+    }
+
+    /**
+     * The home gear is the settings entry point, so it starts on. The marker keeps a later removal
+     * from being undone on the next read.
+     */
+    private static Set<String> withSettingsIcon(Set<String> buttons) {
+        Context context = Utils.getContext();
+        var preferences = context == null ? null
+                : context.getSharedPreferences(Constants.SHARED_PREF_NAME, Context.MODE_PRIVATE);
+        String initializedKey = "action_bar_main_feed_settings_icon_initialized";
+        if (preferences != null && preferences.getBoolean(initializedKey, false)) return buttons;
+
+        Set<String> result = new HashSet<>(buttons);
+        result.add(Constants.AB_SETTINGS_ICON);
+        if (preferences != null) {
+            preferences.edit().putStringSet(Settings.ACTION_BAR_MAIN_FEED.key, result)
+                    .putBoolean(initializedKey, true).apply();
+        }
+        return result;
     }
 
     public static Set<String> userProfileActionBarButtons() {

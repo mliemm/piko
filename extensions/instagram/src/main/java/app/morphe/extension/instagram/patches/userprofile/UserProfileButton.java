@@ -13,7 +13,6 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.instagram.entity.ProfileInfo;
 import app.morphe.extension.instagram.utils.Pref;
 import app.morphe.extension.instagram.constants.Constants;
-import app.morphe.extension.instagram.patches.drawer.DrawerSettingsRow;
 import app.morphe.extension.instagram.patches.userprofile.ProfileMoreOption;
 
 public class UserProfileButton {
@@ -26,15 +25,10 @@ public class UserProfileButton {
     public static void addButtons(ViewGroup viewGroup, Object object) {
         try {
             ProfileInfo profileInfo = new ProfileInfo(object);
-            Boolean isSelfProfile = profileInfo.isSelfProfile();
 
             boolean showProfileOptions = !userProfileABPref.contains(Constants.AB_PROFILE_INFO_ICON)
                     && Pref.isMoreOptionsOnProfilePatched();
 
-            // The settings entry lives in the slideout menu, so the profile keeps no button of its own.
-            if (isSelfProfile) {
-                DrawerSettingsRow.install(viewGroup.getContext());
-            }
             if(showProfileOptions){
                 ProfileMoreOption.addProfileMoreOptionsButton(viewGroup, profileInfo);
             }
