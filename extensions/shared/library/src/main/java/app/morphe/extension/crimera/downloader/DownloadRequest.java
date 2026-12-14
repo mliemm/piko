@@ -30,8 +30,11 @@ public class DownloadRequest {
     public DownloadMetadata metadata;
     /** A separate audio file to merge into the video at {@link #url}, as DASH serves it; null for a complete file. */
     public String audioUrl;
-    /** Re-encodes xHE-AAC audio at {@link #audioUrl} as AAC-LC, which every player decodes; false merges it as served. */
-    public boolean audioToAacLc;
+    /**
+     * Re-encodes a video that is not H.264 as H.264, and xHE-AAC audio at {@link #audioUrl} as
+     * AAC-LC, which chat apps accept; false saves both as served.
+     */
+    public boolean toH264AacLc;
     /** A complete file to try after the primary and alternate sources fail; null omits this final fallback. */
     public String fallbackUrl;
     /** Alternate renditions in retry order, before the legacy complete-file fallback. */

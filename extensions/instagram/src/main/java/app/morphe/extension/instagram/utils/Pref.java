@@ -414,8 +414,8 @@ public class Pref {
         return SharedPref.getBooleanPref(Settings.PREFER_DASH_FORMAT);
     }
 
-    public static boolean dashAudioAacLc() {
-        return SharedPref.getBooleanPref(Settings.DASH_AUDIO_AAC_LC);
+    public static boolean dashToH264AacLc() {
+        return SharedPref.getBooleanPref(Settings.DASH_TO_H264_AAC_LC);
     }
 
     public static String downloadFileNameTemplate() {

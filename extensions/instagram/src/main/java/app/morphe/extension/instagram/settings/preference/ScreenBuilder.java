@@ -912,7 +912,7 @@ public class ScreenBuilder {
                         helper.switchPreference(
                                 str("piko_dash_audio_aac_lc"),
                                 str("piko_dash_audio_aac_lc_desc"),
-                                Settings.DASH_AUDIO_AAC_LC
+                                Settings.DASH_TO_H264_AAC_LC
                         ),
                         () -> SharedPref.getBooleanPref(Settings.PREFER_DASH_FORMAT)
                 )

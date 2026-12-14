@@ -605,7 +605,7 @@ public class DownloadUtils {
             if (originalImage != null && !originalImage.getUrl().equals(mediaUrl)) request.fallbackUrl = originalImage.getUrl();
         }
         request.audioUrl = audioUrl;
-        request.audioToAacLc = isVideo && Pref.dashAudioAacLc();
+        request.toH264AacLc = isVideo && Pref.dashToH264AacLc();
         if (variant == null && dashVideo != null
                 && progressiveUrl != null && !progressiveUrl.trim().isEmpty()) {
             request.fallbackUrl = progressiveUrl;
