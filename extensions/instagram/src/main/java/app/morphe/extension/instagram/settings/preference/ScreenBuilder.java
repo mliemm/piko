@@ -1129,6 +1129,20 @@ public class ScreenBuilder {
                 )
         );
 
+        UpdatePref checkNow = new UpdatePref(context);
+        checkNow.setTitle(str("piko_check_update_now"));
+        checkNow.setSummary(str("piko_check_update_now_desc"));
+        checkNow.setKey("piko_check_update_now");
+        addPreference(checkNow);
+
+        addPreference(
+                helper.switchPreference(
+                        str("piko_check_for_updates"),
+                        str("piko_check_for_updates_desc"),
+                        Settings.CHECK_FOR_UPDATES
+                )
+        );
+
         addPreference(
                 helper.buttonPreference(
                         str("piko_export_pref"),
@@ -1194,20 +1208,6 @@ public class ScreenBuilder {
                     )
             );
         }
-        addPreference(
-                helper.switchPreference(
-                        str("piko_check_for_updates"),
-                        str("piko_check_for_updates_desc"),
-                        Settings.CHECK_FOR_UPDATES
-                )
-        );
-        addPreference(
-                helper.buttonPreference(
-                        str("piko_check_update_now"),
-                        str("piko_check_update_now_desc"),
-                        "piko_check_update_now"
-                )
-        );
         if (SettingsStatus.viewStoryMentions) {
             addPreference(
                     helper.switchPreference(

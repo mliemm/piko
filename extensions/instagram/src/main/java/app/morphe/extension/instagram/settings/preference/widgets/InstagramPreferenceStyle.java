@@ -45,7 +45,7 @@ public final class InstagramPreferenceStyle {
     static final long NAVIGATION_DRAG_DURATION_MS = 120L;
     private static final String TAG_TITLE = "piko_instagram_pref_title";
     private static final String TAG_SUMMARY = "piko_instagram_pref_summary";
-    private static final String TAG_TEXT_COLUMN = "piko_instagram_pref_text_column";
+    static final String TAG_TEXT_COLUMN = "piko_instagram_pref_text_column";
     private static final String TAG_RESULT_CATEGORY = "piko_instagram_search_result_category";
     private static final String TAG_RESULT_CATEGORY_ROW = "piko_instagram_search_result_category_row";
     private static final String TAG_RESULT_CATEGORY_ICON = "piko_instagram_search_result_category_icon";

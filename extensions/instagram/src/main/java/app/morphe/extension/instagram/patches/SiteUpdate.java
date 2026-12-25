@@ -21,11 +21,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.TypedValue;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
-import android.widget.ProgressBar;
-import android.widget.TextView;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -47,7 +42,11 @@ import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
 import app.morphe.extension.crimera.sharedPreference.SharedPref;
+import app.morphe.extension.instagram.constants.Constants;
+import app.morphe.extension.instagram.settings.ActivityHook;
 import app.morphe.extension.instagram.settings.Settings;
+import app.morphe.extension.instagram.settings.preference.fragments.FragmentHook;
+import app.morphe.extension.instagram.settings.preference.widgets.UpdatePref;
 import app.morphe.extension.instagram.utils.IgStr;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -161,6 +160,8 @@ public final class SiteUpdate {
      */
     public static void checkNow(Context context) {
         try {
+            // The row shows the bar already.
+            if (installing) return;
             if (!tokenSet()) {
                 Utils.showToastLong("This build has no update server set up");
                 return;
@@ -351,110 +352,64 @@ public final class SiteUpdate {
 
     /** Guards against a second tap opening a second session while one is running. */
     private static volatile boolean installing;
+    /** What the row in About says while a build downloads, or null when none does. */
+    private static volatile String downloadStatus;
+    /** The whole percent downloaded, or -1 when the size isn't known. */
+    private static volatile int downloadPercent = -1;
+
+    public static String downloadStatus() {
+        return downloadStatus;
+    }
+
+    public static int downloadPercent() {
+        return downloadPercent;
+    }
 
     /**
-     * Shows the download card and runs the install on a worker. The card stays up until the session
-     * is committed or the attempt fails, so a tap always answers with something.
+     * Runs the install on a worker, with its bar on the update row in About. The state lives here
+     * and not on the screen, so the download goes on when the reader leaves About and the bar is
+     * there when they come back. The feed's card opens About first.
      */
     static void startInstall(Activity activity, Latest latest) {
         if (installing) return;
         installing = true;
-        ProgressCard card = new ProgressCard(activity, latest);
-        card.show();
+        setDownload("Starting the download of " + latest.version, latest.size > 0 ? 0 : -1);
+        // The other caller is the row itself, which is in About already.
+        if (!ActivityHook.isPiko(activity)) FragmentHook.startFragment(Constants.PIKO_FRAGMENT_ABOUT);
         Thread worker = new Thread(() -> {
             String failure = null;
             try {
-                failure = install(activity, latest, card);
+                failure = install(activity, latest);
             } catch (RuntimeException unexpected) {
                 Logger.printException(() -> "Could not install the update", unexpected);
                 failure = "Could not install the update";
             } finally {
+                setDownload(null, -1);
                 installing = false;
-                card.dismiss();
             }
-            if (failure != null) {
-                String message = failure;
-                new Handler(Looper.getMainLooper()).post(() -> Utils.showToastLong(message));
-            }
+            if (failure != null) Utils.showToastLong(failure);
         }, "piko-update-install");
         worker.setDaemon(true);
         worker.start();
     }
 
-    /**
-     * The card shown while the build downloads. Its bar is updated from the worker, and only when
-     * the whole percent changes, so a 160 MB download doesn't post thousands of updates.
-     */
-    static final class ProgressCard {
-        private final AlertDialog dialog;
-        private final ProgressBar bar;
-        private final TextView status;
-        private final long total;
-        /** Below every real percent, so the first update always posts, including an unknown size. */
-        private volatile int lastPercent = Integer.MIN_VALUE;
-
-        ProgressCard(Activity activity, Latest latest) {
-            total = latest.size;
-            LinearLayout body = new LinearLayout(activity);
-            body.setOrientation(LinearLayout.VERTICAL);
-            int padding = dp(activity, 24);
-            body.setPadding(padding, padding, padding, 0);
-
-            status = new TextView(activity);
-            status.setText("Starting the download");
-            body.addView(status);
-
-            bar = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
-            bar.setMax(100);
-            bar.setIndeterminate(total <= 0);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.topMargin = dp(activity, 16);
-            body.addView(bar, params);
-
-            dialog = new AlertDialog.Builder(activity)
-                    .setTitle("Updating to " + latest.version)
-                    .setView(body)
-                    .setCancelable(false)
-                    .create();
-        }
-
-        void show() {
-            try {
-                dialog.show();
-            } catch (RuntimeException failure) {
-                Logger.printException(() -> "Could not show the download card", failure);
-            }
-        }
-
-        void dismiss() {
-            new Handler(Looper.getMainLooper()).post(() -> {
-                try {
-                    dialog.dismiss();
-                } catch (RuntimeException gone) {
-                    // The screen went away with the card.
-                }
-            });
-        }
-
-        /** Called on the worker with the bytes written so far. */
-        void progress(long written) {
-            int percent = total > 0 ? (int) Math.min(100, written * 100 / total) : -1;
-            if (percent == lastPercent) return;
-            lastPercent = percent;
-            String text = percent >= 0
-                    ? percent + "% of " + megabytes(total)
-                    : megabytes(written) + " downloaded";
-            new Handler(Looper.getMainLooper()).post(() -> {
-                if (percent >= 0) bar.setProgress(percent);
-                status.setText(text);
-            });
-        }
+    private static void setDownload(String status, int percent) {
+        downloadPercent = percent;
+        downloadStatus = status;
+        new Handler(Looper.getMainLooper()).post(UpdatePref::refreshAll);
     }
 
-    static int dp(Context context, int value) {
-        return Math.round(TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, value, context.getResources().getDisplayMetrics()));
+    /**
+     * Called on the worker with the bytes written so far. The row is redrawn only when the whole
+     * percent changes, or the whole megabyte when the size isn't known, so a 160 MB download
+     * doesn't post thousands of redraws.
+     */
+    private static void progress(Latest latest, long written) {
+        int percent = latest.size > 0 ? (int) Math.min(100, written * 100 / latest.size) : -1;
+        String status = "Downloading " + latest.version + ": " + (percent >= 0
+                ? percent + "% of " + megabytes(latest.size)
+                : megabytes(written));
+        if (!status.equals(downloadStatus)) setDownload(status, percent);
     }
 
     /**
@@ -470,7 +425,7 @@ public final class SiteUpdate {
      *
      * <p>Answers null when the session was committed, or what went wrong for the reader.
      */
-    static String install(Activity activity, Latest latest, ProgressCard card) {
+    static String install(Activity activity, Latest latest) {
         Context context = activity.getApplicationContext();
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
@@ -488,7 +443,7 @@ public final class SiteUpdate {
             try (PackageInstaller.Session session = installer.openSession(id)) {
                 String digest;
                 try (OutputStream out = session.openWrite("piko.apk", 0, latest.size)) {
-                    digest = download(latest.url, out, card);
+                    digest = download(latest, out);
                     if (!digest.equalsIgnoreCase(latest.sha256)) {
                         session.abandon();
                         return "The download did not match the published digest";
@@ -577,8 +532,8 @@ public final class SiteUpdate {
     }
 
     /** Copies the answer into {@code out} and answers its SHA-256 in lower case hex. */
-    static String download(String url, OutputStream out, ProgressCard card) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
+    static String download(Latest latest, OutputStream out) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(latest.url).openConnection();
         try {
             connection.setInstanceFollowRedirects(false);
             connection.setUseCaches(false);
@@ -595,7 +550,7 @@ public final class SiteUpdate {
                     sha256.update(buffer, 0, read);
                     out.write(buffer, 0, read);
                     written += read;
-                    card.progress(written);
+                    progress(latest, written);
                 }
             }
             return hex(sha256.digest());
