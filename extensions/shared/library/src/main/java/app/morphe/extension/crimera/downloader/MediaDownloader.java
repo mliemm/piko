@@ -326,14 +326,16 @@ public class MediaDownloader {
     }
 
     /**
-     * {@code audio} re-encoded as AAC-LC in a new cache file, or null when it has no xHE-AAC
-     * track or the conversion fails.
+     * {@code audio} re-encoded as AAC-LC in a new cache file, {@code audio} itself when it is
+     * AAC-LC already, or null when the conversion fails.
      */
     private File toAacLc(File audio, List<File> cacheFiles) {
         try {
             File converted = File.createTempFile("piko-download-", ".m4a", context.getCacheDir());
             cacheFiles.add(converted);
-            return AacLcTranscoder.transcodeXheAac(audio, converted) ? converted : null;
+            if (AacLcTranscoder.transcodeXheAac(audio, converted)) return converted;
+            // Nothing to convert: the sound is AAC-LC already, or the file holds no audio at all.
+            return AacLcTranscoder.isAacLc(audio) ? audio : null;
         } catch (Exception | LinkageError e) {
             PikoUtils.logger(e);
             return null;

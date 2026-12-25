@@ -113,6 +113,23 @@ final class AacLcTranscoder {
         return -1;
     }
 
+    /** True when {@code input} holds an AAC track that is not xHE-AAC, which needs no conversion. */
+    static boolean isAacLc(File input) throws Exception {
+        MediaExtractor extractor = new MediaExtractor();
+        try {
+            extractor.setDataSource(input.getAbsolutePath());
+            for (int track = 0; track < extractor.getTrackCount(); track++) {
+                MediaFormat format = extractor.getTrackFormat(track);
+                if (!MediaFormat.MIMETYPE_AUDIO_AAC.equals(format.getString(MediaFormat.KEY_MIME))) continue;
+                ByteBuffer config = format.getByteBuffer("csd-0");
+                if (config == null || objectType(config) != OBJECT_TYPE_USAC) return true;
+            }
+            return false;
+        } finally {
+            extractor.release();
+        }
+    }
+
     /** The audio object type an AudioSpecificConfig opens with: 5 bits, or 32 plus 6 more after the escape 31. */
     private static int objectType(ByteBuffer config) {
         if (config.remaining() < 2) return -1;
