@@ -11,17 +11,21 @@ import app.crimera.patches.instagram.utils.Constants.COMPATIBILITY_INSTAGRAM
 import app.crimera.patches.instagram.utils.addFlags
 import app.crimera.patches.shared.parameterRegisterStart
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction10x
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction11n
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction11x
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21t
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction22c
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction22t
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction22x
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction30t
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction3rc
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -361,14 +365,6 @@ val fixBlankTabScreenPatch =
                 val insns = impl.instructions
                 val thisReg = parameterRegisterStart(this)
 
-                val userSessionField = insns.firstOrNull {
-                    it.opcode == Opcode.IGET_OBJECT &&
-                        it.getReference<FieldReference>()?.let { ref ->
-                            ref.definingClass == definingClass && ref.type == USER_SESSION_TYPE
-                        } == true
-                }?.getReference<FieldReference>()
-                    ?: throw PatchException("Could not resolve UserSession field in MainTabControllerImpl.onActivityResume")
-
                 val viewPagerIndex = insns.indices.firstOrNull { idx ->
                     insns[idx].opcode == Opcode.IGET_OBJECT &&
                         insns[idx].getReference<FieldReference>()?.let { ref ->
@@ -376,13 +372,22 @@ val fixBlankTabScreenPatch =
                         } == true
                 } ?: throw PatchException("Could not resolve ViewPager2 field in MainTabControllerImpl.onActivityResume")
 
-                val isViewPagerEnabledMethod = (viewPagerIndex + 1 until insns.size).firstNotNullOfOrNull { idx ->
-                    insns[idx].takeIf { it.opcode == Opcode.INVOKE_STATIC }
-                        ?.getReference<MethodReference>()
-                        ?.takeIf { ref ->
+                val isViewPagerCallIndex = (viewPagerIndex + 1 until insns.size).firstOrNull { idx ->
+                    insns[idx].opcode == Opcode.INVOKE_STATIC &&
+                        insns[idx].getReference<MethodReference>()?.let { ref ->
                             ref.parameterTypes == listOf(USER_SESSION_TYPE) && ref.returnType == "Z"
-                        }
+                        } == true
                 } ?: throw PatchException("Could not resolve isViewPagerEnabled() in MainTabControllerImpl.onActivityResume")
+
+                val isViewPagerBranchIndex = (isViewPagerCallIndex + 1 until minOf(isViewPagerCallIndex + 4, insns.size))
+                    .firstOrNull { idx -> insns[idx].opcode == Opcode.IF_EQZ }
+                    ?: throw PatchException("Could not resolve IF_EQZ after isViewPagerEnabled() in MainTabControllerImpl.onActivityResume")
+                val isViewPagerBranch = insns[isViewPagerBranchIndex] as BuilderOffsetInstruction
+                val isViewPagerReg = (isViewPagerBranch as OneRegisterInstruction).registerA
+                val returnLocation = isViewPagerBranch.target.location
+                if (returnLocation.instruction?.opcode != Opcode.RETURN_VOID) {
+                    throw PatchException("Expected isViewPagerEnabled() IF_EQZ to target return-void")
+                }
 
                 val isDestroyedField = insns.firstOrNull {
                     it.opcode == Opcode.IGET_BOOLEAN &&
@@ -416,35 +421,34 @@ val fixBlankTabScreenPatch =
                 }?.getReference<MethodReference>()
                     ?: throw PatchException("Could not resolve getCurrentTab() from setDefaultTab()")
 
-                val returnIndex = insns.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-                if (returnIndex < 0) {
-                    throw PatchException("Could not find return-void in MainTabControllerImpl.onActivityResume")
-                }
-
-                addInstructions(
-                    returnIndex,
-                    """
-                        move-object/from16 v1, v$thisReg
-                        iget-boolean v0, v1, $isDestroyedField
-                        if-nez v0, :piko_classic_recovery_done
-                        iget-object v0, v1, $userSessionField
-                        invoke-static {v0}, $isViewPagerEnabledMethod
-                        move-result v0
-                        if-nez v0, :piko_classic_recovery_done
-                        iget-object v0, v1, $navControllerField
-                        if-eqz v0, :piko_classic_recovery_done
-                        invoke-virtual {v0}, $navGetCurrentFragmentRef
-                        move-result-object v0
-                        if-nez v0, :piko_classic_recovery_done
-                        invoke-virtual {v1}, $getCurrentTabRef
-                        move-result-object v0
-                        if-eqz v0, :piko_classic_recovery_done
-                        const/4 v0, 0x0
-                        iput-boolean v0, v1, $isCurrentTabLoadedField
-                        invoke-virtual {v1}, $setDefaultTabRef
-                        :piko_classic_recovery_done
-                        nop
-                    """.trimIndent(),
+                // Append classic-mode empty-tab-host recovery after return-void and redirect the
+                // !isViewPagerEnabled branch to it. ViewPager2 mode never enters this block.
+                val classicRecoveryIndex = insns.size
+                val classicRecoveryInsns = listOf(
+                    BuilderInstruction22x(Opcode.MOVE_OBJECT_FROM16, 1, thisReg),
+                    BuilderInstruction22c(Opcode.IGET_BOOLEAN, 0, 1, isDestroyedField),
+                    BuilderInstruction21t(Opcode.IF_NEZ, 0, returnLocation.addNewLabel()),
+                    BuilderInstruction22c(Opcode.IGET_OBJECT, 0, 1, navControllerField),
+                    BuilderInstruction21t(Opcode.IF_EQZ, 0, returnLocation.addNewLabel()),
+                    BuilderInstruction3rc(Opcode.INVOKE_VIRTUAL_RANGE, 0, 1, navGetCurrentFragmentRef),
+                    BuilderInstruction11x(Opcode.MOVE_RESULT_OBJECT, 0),
+                    BuilderInstruction21t(Opcode.IF_NEZ, 0, returnLocation.addNewLabel()),
+                    BuilderInstruction3rc(Opcode.INVOKE_VIRTUAL_RANGE, 1, 1, getCurrentTabRef),
+                    BuilderInstruction11x(Opcode.MOVE_RESULT_OBJECT, 0),
+                    BuilderInstruction21t(Opcode.IF_EQZ, 0, returnLocation.addNewLabel()),
+                    BuilderInstruction11n(Opcode.CONST_4, 0, 0),
+                    BuilderInstruction22c(Opcode.IPUT_BOOLEAN, 0, 1, isCurrentTabLoadedField),
+                    BuilderInstruction3rc(Opcode.INVOKE_VIRTUAL_RANGE, 1, 1, setDefaultTabRef),
+                    BuilderInstruction10x(Opcode.RETURN_VOID),
+                )
+                classicRecoveryInsns.forEach { impl.addInstruction(it) }
+                impl.replaceInstruction(
+                    isViewPagerBranchIndex,
+                    BuilderInstruction21t(
+                        Opcode.IF_EQZ,
+                        isViewPagerReg,
+                        impl.newLabelForIndex(classicRecoveryIndex),
+                    ),
                 )
             }
         }
