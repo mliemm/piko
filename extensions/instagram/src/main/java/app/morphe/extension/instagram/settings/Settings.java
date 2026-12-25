@@ -104,7 +104,10 @@ public class Settings {
     public static final BooleanSetting DOWNLOAD_USERNAME_FOLDER = new BooleanSetting("download_username_folder", false, NOT_REQUIRED);
     public static final BooleanSetting EMBED_DOWNLOAD_METADATA = new BooleanSetting("embed_download_metadata", false, NOT_REQUIRED);
     public static final BooleanSetting PREFER_DASH_FORMAT = new BooleanSetting("prefer_dash_format", true, NOT_REQUIRED);
-    public static final BooleanSetting DASH_TO_H264_AAC_LC = new BooleanSetting("dash_audio_aac_lc", true, NOT_REQUIRED);
+    // A new key, because the settings screen writes a switch's default into the store the first
+    // time it is shown. The old key holds false on every install that opened the screen while
+    // this setting covered only the sound, and a stored value wins over the default.
+    public static final BooleanSetting DASH_TO_H264_AAC_LC = new BooleanSetting("convert_to_h264_aac", true, NOT_REQUIRED);
     public static final StringSetting DOWNLOAD_FILE_NAME_TEMPLATE =
             new StringSetting("download_file_name_template", DownloadFileNameFormatter.DEFAULT_TEMPLATE, NOT_REQUIRED);
     // Should be kept empty by default as its handled in `StorageUtils.java`

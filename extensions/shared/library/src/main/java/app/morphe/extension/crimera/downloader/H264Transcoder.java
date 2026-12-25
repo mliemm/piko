@@ -99,6 +99,21 @@ final class H264Transcoder {
         return -1;
     }
 
+    /** True when {@code input} already holds an H.264 video track, which needs no conversion. */
+    static boolean isH264(File input) throws Exception {
+        MediaExtractor extractor = new MediaExtractor();
+        try {
+            extractor.setDataSource(input.getAbsolutePath());
+            for (int track = 0; track < extractor.getTrackCount(); track++) {
+                String mime = extractor.getTrackFormat(track).getString(MediaFormat.KEY_MIME);
+                if (MediaFormat.MIMETYPE_VIDEO_AVC.equals(mime)) return true;
+            }
+            return false;
+        } finally {
+            extractor.release();
+        }
+    }
+
     private static void copy(MediaExtractor extractor, MediaCodec decoder, MediaCodec encoder, Mp4Muxer muxer)
             throws Exception {
         MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
@@ -122,8 +137,10 @@ final class H264Transcoder {
                 int index = decoder.dequeueOutputBuffer(info, TIMEOUT_US);
                 if (index >= 0) {
                     decoderEnd = (info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0;
-                    // Rendering draws the frame into the encoder, stamped with its own time.
-                    decoder.releaseOutputBuffer(index, info.size > 0);
+                    // Rendering draws the frame into the encoder, stamped with its own time. A
+                    // decoder writing to a surface reports no size for any frame, so every
+                    // output buffer has to be drawn.
+                    decoder.releaseOutputBuffer(index, true);
                     if (decoderEnd) encoder.signalEndOfInputStream();
                     lastProgress = System.nanoTime();
                 }

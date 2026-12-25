@@ -232,11 +232,25 @@ public class MediaDownloader {
         try {
             downloadToCache(source.url, cacheFiles, builder, notificationId);
             List<File> inputs = new ArrayList<>(cacheFiles);
-            if (request.toH264AacLc) inputs.set(0, toH264(inputs.get(0), cacheFiles));
+            if (request.toH264AacLc) {
+                File video = toH264(inputs.get(0), cacheFiles);
+                if (video == null) {
+                    saveProgressive(request, outputUri, builder, notificationId);
+                    return;
+                }
+                inputs.set(0, video);
+            }
             if (source.audioUrl != null) {
                 downloadToCache(source.audioUrl, cacheFiles, builder, notificationId);
                 File audio = cacheFiles.get(cacheFiles.size() - 1);
-                inputs.add(request.toH264AacLc ? toAacLc(audio, cacheFiles) : audio);
+                if (request.toH264AacLc) {
+                    audio = toAacLc(audio, cacheFiles);
+                    if (audio == null) {
+                        saveProgressive(request, outputUri, builder, notificationId);
+                        return;
+                    }
+                }
+                inputs.add(audio);
             }
             downloadedToCache = true;
             Mp4Remuxer.write(inputs, openOutput(outputUri), request.metadata);
@@ -312,32 +326,49 @@ public class MediaDownloader {
     }
 
     /**
-     * {@code audio} re-encoded as AAC-LC in a new cache file, or {@code audio} itself when it has
-     * no xHE-AAC track or the conversion fails: the video then keeps its sound as served.
+     * {@code audio} re-encoded as AAC-LC in a new cache file, or null when it has no xHE-AAC
+     * track or the conversion fails.
      */
     private File toAacLc(File audio, List<File> cacheFiles) {
         try {
             File converted = File.createTempFile("piko-download-", ".m4a", context.getCacheDir());
             cacheFiles.add(converted);
-            return AacLcTranscoder.transcodeXheAac(audio, converted) ? converted : audio;
+            return AacLcTranscoder.transcodeXheAac(audio, converted) ? converted : null;
         } catch (Exception | LinkageError e) {
             PikoUtils.logger(e);
-            return audio;
+            return null;
         }
     }
 
     /**
-     * {@code video} re-encoded as H.264 in a new cache file, or {@code video} itself when it is
-     * H.264 already or the conversion fails.
+     * {@code video} re-encoded as H.264 in a new cache file, {@code video} itself when it is
+     * H.264 already, or null when the conversion fails.
      */
     private File toH264(File video, List<File> cacheFiles) {
         try {
             File converted = File.createTempFile("piko-download-", ".mp4", context.getCacheDir());
             cacheFiles.add(converted);
-            return H264Transcoder.transcode(video, converted) ? converted : video;
+            if (H264Transcoder.transcode(video, converted)) return converted;
+            // Nothing to convert: the file is H.264 already, or it holds no video at all.
+            return H264Transcoder.isH264(video) ? video : null;
         } catch (Exception | LinkageError e) {
             PikoUtils.logger(e);
-            return video;
+            return null;
+        }
+    }
+
+    /**
+     * Saves the progressive H.264 file instead of a rendition this device could not convert: a
+     * file the chat apps accept matters more than the sharper one they reject.
+     */
+    private void saveProgressive(DownloadRequest request, Uri outputUri,
+                                 Notification.Builder builder, int notificationId) throws IOException {
+        if (request.fallbackUrl == null) {
+            throw new IOException("Could not convert the video to H.264");
+        }
+        PikoUtils.logger("Video conversion failed, saving the progressive file");
+        try (OutputStream output = new BufferedOutputStream(openOutput(outputUri))) {
+            download(request.fallbackUrl, output, builder, notificationId);
         }
     }
 
