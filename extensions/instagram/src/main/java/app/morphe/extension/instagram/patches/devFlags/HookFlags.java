@@ -67,6 +67,12 @@ public class HookFlags {
         }
     }
 
+    private static void tabHostRecoveryFlags() {
+        BOOL_FLAGS.put("79665::202", true); //ig_navigation_refresh::android_is_fragment_transaction_fix_enabled
+        BOOL_FLAGS.put("108295::34", true); //igx_android_rnl::enable_swipeable_tab_host_recovery
+        BOOL_FLAGS.put("108295::35", true); //igx_android_rnl::enable_viewpager_null_recovery
+    }
+
     private static void addRecommendedFlags(){
         if(SettingsStatus.recommendedFlags) {
             Map<String, Boolean> recFlags = FlagsSharedPref.getAll();
